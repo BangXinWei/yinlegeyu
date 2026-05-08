@@ -1,0 +1,882 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英了个语 - 2026外研版八下 带普通DISCO背景音乐版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+        .game-container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            color: white;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        /* 玩法说明样式 */
+        .rule-box {
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            font-size: 14px;
+        }
+        .rule-box h3 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        .row-wrap {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .left-panel {
+            flex: 1;
+            min-width: 280px;
+        }
+        .right-panel {
+            width: 260px;
+        }
+        .mode-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .mode-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            color: #fff;
+        }
+        .unit1{background:#4CAF50;} .unit2{background:#8BC34A;}
+        .unit3{background:#FFC107;color:#333;} .unit4{background:#FF9800;}
+        .unit5{background:#F44336;} .unit6{background:#9C27B0;}
+        .custom{background:#2196F3;}
+        .diff-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .diff-btn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            color: #fff;
+        }
+        .easy{background:#8BC34A;}
+        .medium{background:#FFC107;color:#333;}
+        .hard{background:#F44336;}
+        .team-score {
+            display: flex;
+            justify-content: center;
+            gap:15px;
+            flex-wrap:wrap;
+            background: #fff;
+            color: #333;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            align-items:center;
+        }
+        .teamA {color:#4CAF50;}
+        .teamB {color:#2196F3;}
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: white;
+            color: #333;
+            padding: 10px 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size:14px;
+        }
+        .game-board {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            height: 480px;
+            position: relative;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        .card {
+            width: 72px;
+            height: 88px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+            font-size:11px;
+            z-index:1;
+            color: rgba(255,255,255,0.85);
+        }
+        .card.locked {
+            opacity:0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .card:hover:not(.locked) {
+            transform: scale(1.08);
+            z-index: 10;
+            color: white;
+        }
+        .card.chinese { background: #4CAF50; }
+        .card.english { background: #2196F3; }
+        .tooltip {
+            position: absolute;
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 100;
+            display: none;
+            pointer-events: none;
+        }
+        .slot-area {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 15px;
+            min-height: 90px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 8px;
+        }
+        .slot {
+            width: 72px;
+            height: 88px;
+            border: 2px dashed rgba(255,255,255,0.5);
+            border-radius: 8px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom:15px;
+        }
+        .control-btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size:14px;
+            cursor: pointer;
+        }
+        .shuffle{background:#F44336;}
+        .restart{background:#00BCD4;}
+        .hint-btn{background:#9C27B0;}
+        .review{background:#FFC107;color:#333;}
+        .back-btn{background:#607D8B;}
+        .rank-box {
+            background: rgba(255,255,255,0.95);
+            color:#333;
+            border-radius:10px;
+            padding:15px;
+        }
+        .rank-box h3 {
+            text-align:center;
+            margin-bottom:10px;
+        }
+        .rank-item {
+            display:flex;
+            justify-content:space-between;
+            padding:6px 0;
+            border-bottom:1px solid #eee;
+        }
+        .custom-input {
+            background: rgba(255,255,255,0.9);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .custom-input textarea {
+            width: 100%;
+            height: 120px;
+            border-radius:5px;
+            padding:10px;
+            margin:10px 0;
+        }
+        .review-list {
+            background: #fff;
+            color:#333;
+            border-radius:10px;
+            padding:15px;
+            margin-top:15px;
+            display:none;
+        }
+        /* 右下角音乐喇叭按钮 */
+        .music-btn {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            color: #fff;
+            font-size: 24px;
+            border: none;
+            cursor: pointer;
+            z-index: 9999;
+            backdrop-filter: blur(5px);
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景音乐：洛天依&言和 - 普通DISCO 纯伴奏 已配置好直链 -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="https://music.163.com/song/media/outer/url?id=29714672.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- 右下角音乐开关按钮 -->
+    <button class="music-btn" id="musicBtn">🔊</button>
+
+    <div class="game-container">
+        <h1>🐑 英了个语 分组对战版<br>2026外研版八下 难度分级版</h1>
+
+        <!-- 主页游戏玩法说明 -->
+        <div class="rule-box">
+            <h3>📖 游戏玩法说明</h3>
+            <p>1. 先选择单元：点击下方 Unit1~Unit6 选定要背诵的单词单元</p>
+            <p>2. 再选择难度模式：</p>
+            <p>　▪ 简单模式：每个单元前15个核心单词，适合基础薄弱</p>
+            <p>　▪ 中等模式：每个单元前30个单词，适合日常巩固</p>
+            <p>　▪ 困难模式：单元全部单词，适合期末冲刺复习</p>
+            <p>3. 游戏规则：点击卡牌放入卡槽，集齐 <strong>2个中文 + 1个对应英文</strong> 自动消除得分</p>
+            <p>4. 班级对战：可切换A/B组答题，自动统计各组积分排行榜</p>
+            <p>5. 辅助功能：卡牌悬停显示完整释义、提示、洗牌、单词复习、右下角可开关背景音乐</p>
+        </div>
+
+        <div id="main-menu">
+            <div class="mode-buttons">
+                <button class="mode-btn unit1" onclick="selectUnit('unit1')">Unit 1</button>
+                <button class="mode-btn unit2" onclick="selectUnit('unit2')">Unit 2</button>
+                <button class="mode-btn unit3" onclick="selectUnit('unit3')">Unit 3</button>
+                <button class="mode-btn unit4" onclick="selectUnit('unit4')">Unit 4</button>
+                <button class="mode-btn unit5" onclick="selectUnit('unit5')">Unit 5</button>
+                <button class="mode-btn unit6" onclick="selectUnit('unit6')">Unit 6</button>
+                <button class="mode-btn custom" onclick="showCustomInput()">自定义单词</button>
+            </div>
+            <div class="diff-buttons">
+                <button class="diff-btn easy" onclick="startGame('easy')">简单模式（前15词）</button>
+                <button class="diff-btn medium" onclick="startGame('medium')">中等模式（前30词）</button>
+                <button class="diff-btn hard" onclick="startGame('hard')">困难模式（全部单词）</button>
+            </div>
+        </div>
+        <div id="custom-input-section" class="custom-input" style="display: none;">
+            <h3>自定义单词 格式：英文,中文 每行一个</h3>
+            <textarea id="custom-words" placeholder="spiderman,蜘蛛人&#10;wet,湿的"></textarea>
+            <button class="control-btn restart" onclick="startCustomGame()">开始游戏</button>
+            <button class="control-btn back-btn" onclick="hideCustomInput()">返回</button>
+        </div>
+        <div id="game-screen" style="display: none;">
+            <div class="team-score">
+                <div>A组积分：<span id="scoreA" class="teamA">0</span></div>
+                <div>B组积分：<span id="scoreB" class="teamB">0</span></div>
+                <button class="control-btn back-btn" onclick="switchTeam()">切换队伍</button>
+                <button class="control-btn back-btn" onclick="backToMenu()">返回首页</button>
+            </div>
+            <div class="row-wrap">
+                <div class="left-panel">
+                    <div class="stats-bar">
+                        <div>总积分: <span id="totalScore">0</span></div>
+                        <div>剩余: <span id="remaining">0</span></div>
+                        <div>时间: <span id="time">05:00</span></div>
+                    </div>
+                    <div class="game-board" id="game-board">
+                        <div class="tooltip" id="tooltip"></div>
+                    </div>
+                    <div class="slot-area" id="slot-area">
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                    </div>
+                    <div class="controls">
+                        <button class="control-btn hint-btn" onclick="useHint()">提示(<span id="hint-count">3</span>)</button>
+                        <button class="control-btn shuffle" onclick="shuffleCards()">重新洗牌</button>
+                        <button class="control-btn restart" onclick="restartGame()">重新开始</button>
+                        <button class="control-btn review" onclick="showReviewList()">单词复习</button>
+                    </div>
+                </div>
+                <div class="right-panel">
+                    <div class="rank-box">
+                        <h3>🏆 单词积分排行榜</h3>
+                        <div id="rankList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="review-list" class="review-list">
+            <h3>📖 本节课已掌握单词</h3>
+            <div id="review-content"></div>
+            <button class="control-btn back-btn" onclick="hideReviewList()">返回游戏</button>
+        </div>
+    </div>
+
+    <audio id="soundSelect">
+    <audio id="soundMatch">
+    <audio id="soundFail">
+    <audio id="soundWin">
+
+    <script>
+        const soundSelect = document.getElementById("soundSelect");
+        const soundMatch = document.getElementById("soundMatch");
+        const soundFail = document.getElementById("soundFail");
+        const soundWin = document.getElementById("soundWin");
+        const bgMusic = document.getElementById("bgMusic");
+        const musicBtn = document.getElementById("musicBtn");
+        let musicIsOn = true;
+
+        // 音乐初始音量调低，不刺耳
+        bgMusic.volume = 0.25;
+
+        // 音乐开关控制
+        musicBtn.addEventListener('click', () => {
+            musicIsOn = !musicIsOn;
+            if(musicIsOn){
+                bgMusic.play();
+                musicBtn.innerText = '🔊';
+            }else{
+                bgMusic.pause();
+                musicBtn.innerText = '🔇';
+            }
+        });
+
+        // 进入游戏自动播放背景音乐
+        function autoPlayBGM(){
+            if(musicIsOn){
+                bgMusic.play().catch(e=>{});
+            }
+        }
+
+        function playSound(el){
+            el.currentTime=0;el.play().catch(()=>{});
+        }
+        const wordBank = {
+            unit1: [
+                {en:'spiderman',cn:'蜘蛛人'},
+                {en:'wet',cn:'湿的，潮湿的'},
+                {en:'drop',cn:'滴'},
+                {en:'sweat',cn:'汗水'},
+                {en:'watermelon',cn:'西瓜'},
+                {en:'remind',cn:'使想起'},
+                {en:'newborn',cn:'新生的'},
+                {en:'brush',cn:'刷子'},
+                {en:'speech',cn:'演说，演讲'},
+                {en:'challenging',cn:'富有挑战性的'},
+                {en:'context',cn:'上下文'},
+                {en:'company',cn:'公司'},
+                {en:'interview',cn:'面试，面谈'},
+                {en:'communication',cn:'交流；沟通'},
+                {en:'skill',cn:'技能，技巧'},
+                {en:'personality',cn:'个性，性格'},
+                {en:'require',cn:'需要'},
+                {en:'organise',cn:'组织，筹划'},
+                {en:'leadership',cn:'领导才能'},
+                {en:'career',cn:'职业，事业'},
+                {en:'cashier',cn:'出纳员'},
+                {en:'necessary',cn:'必要的'},
+                {en:'replace',cn:'取代'},
+                {en:'pilot',cn:'飞行员'},
+                {en:'autopilot',cn:'自动驾驶仪'},
+                {en:'tourism',cn:'旅游业'},
+                {en:'surely',cn:'确实地'},
+                {en:'provide',cn:'提供'},
+                {en:'low',cn:'少的，低的'},
+                {en:'beyond',cn:'在更远处'},
+                {en:'virtual',cn:'虚拟的'},
+                {en:'reality',cn:'真实；现实'},
+                {en:'fashionable',cn:'时髦的'},
+                {en:'market',cn:'市场'}
+            ],
+            unit2: [
+                {en:'pm',cn:'下午'},
+                {en:'promise',cn:'保证，承诺'},
+                {en:'tonight',cn:'今晚'},
+                {en:'interrupt',cn:'打断'},
+                {en:'lamp',cn:'灯'},
+                {en:'blouse',cn:'女衬衫'},
+                {en:'pale',cn:'苍白的'},
+                {en:'attach',cn:'系；绑'},
+                {en:'wrist',cn:'腕关节'},
+                {en:'policewoman',cn:'女警察'},
+                {en:'elderly',cn:'年老的'},
+                {en:'plot',cn:'情节'},
+                {en:'point',cn:'要点，观点'},
+                {en:'lazy',cn:'懒惰的'},
+                {en:'sofa',cn:'长沙发'},
+                {en:'term',cn:'学期'},
+                {en:'spend',cn:'花费'},
+                {en:'conversation',cn:'交谈，会话'},
+                {en:'disagreement',cn:'意见不合'},
+                {en:'attitude',cn:'看法，态度'},
+                {en:'childhood',cn:'童年'},
+                {en:'peer',cn:'同龄人'},
+                {en:'pressure',cn:'压力'},
+                {en:'disappointed',cn:'失望的'},
+                {en:'fail',cn:'失败'},
+                {en:'heartbreaking',cn:'令人心碎的'},
+                {en:'skiing',cn:'滑雪运动'},
+                {en:'completely',cn:'完全地'},
+                {en:'upon',cn:'在…上面'}
+            ],
+            unit3: [
+                {en:'director',cn:'导演'},
+                {en:'drama',cn:'戏剧'},
+                {en:'leader',cn:'领导者'},
+                {en:'role',cn:'角色'},
+                {en:'freeze',cn:'呆住'},
+                {en:'silence',cn:'沉默'},
+                {en:'awful',cn:'糟糕的'},
+                {en:'advise',cn:'建议'},
+                {en:'yours',cn:'你真挚的'},
+                {en:'teamwork',cn:'合作，协作'},
+                {en:'strength',cn:'优点，长处'},
+                {en:'weakness',cn:'弱点'},
+                {en:'vote',cn:'投票'},
+                {en:'suggestion',cn:'建议'},
+                {en:'meeting',cn:'会议'},
+                {en:'captain',cn:'队长'},
+                {en:'shy',cn:'羞怯的'},
+                {en:'confidence',cn:'自信'},
+                {en:'tent',cn:'帐篷'},
+                {en:'camp',cn:'露营'},
+                {en:'break',cn:'打破'},
+                {en:'tape',cn:'胶带'},
+                {en:'voluntary',cn:'志愿的'},
+                {en:'cooperation',cn:'合作'},
+                {en:'noon',cn:'正午'},
+                {en:'climber',cn:'登山运动员'},
+                {en:'roof',cn:'顶部'},
+                {en:'ladder',cn:'梯子'},
+                {en:'teammate',cn:'队友'},
+                {en:'lower',cn:'降低'},
+                {en:'painful',cn:'痛苦的'},
+                {en:'rope',cn:'绳索'},
+                {en:'effort',cn:'努力'},
+                {en:'north',cn:'北方的'},
+                {en:'base',cn:'基地'}
+            ],
+            unit4: [
+                {en:'mountaineering',cn:'登山运动'},
+                {en:'excuse',cn:'原谅'},
+                {en:'purple',cn:'紫色的'},
+                {en:'crayon',cn:'彩色蜡笔'},
+                {en:'sunshine',cn:'阳光'},
+                {en:'virus',cn:'病毒'},
+                {en:'afford',cn:'买得起'},
+                {en:'disappointment',cn:'失望，扫兴，沮丧'},
+                {en:'X-ray',cn:'X光检查'},
+                {en:'treatment',cn:'治疗，诊治；疗法'},
+                {en:'pocket',cn:'衣袋，口袋'},
+                {en:'illness',cn:'病，疾病；患病状态'},
+                {en:'wheelchair',cn:'轮椅'},
+                {en:'public',cn:'公开的'},
+                {en:'mention',cn:'提到，说起，谈到'},
+                {en:'directly',cn:'坦率地（直截了当地）'},
+                {en:'solution',cn:'解决方法'},
+                {en:'bottle',cn:'瓶子'},
+                {en:'exam',cn:'考试'},
+                {en:'dialogue',cn:'对话'},
+                {en:'flu',cn:'流行性感冒，流感'},
+                {en:'homeless',cn:'无家可归的'},
+                {en:'donate',cn:'捐赠，捐献'},
+                {en:'goodwill',cn:'好意，亲善，友善'},
+                {en:'soldier',cn:'士兵，军人'},
+                {en:'fireman',cn:'消防员'},
+                {en:'against',cn:'和……对抗'},
+                {en:'graduate',cn:'大学毕业'},
+                {en:'college',cn:'大学；学院'},
+                {en:'warmth',cn:'温暖'},
+                {en:'means',cn:'手段；方法；工具'},
+                {en:'lucky',cn:'运气好的，幸运的'}
+            ],
+            unit5: [
+                {en:'dinosaur',cn:'恐龙'},
+                {en:'feather',cn:'羽毛'},
+                {en:'lizard',cn:'蜥蜴'},
+                {en:'amber',cn:'琥珀'},
+                {en:'whether',cn:'是否'},
+                {en:'northern',cn:'北部的'},
+                {en:'species',cn:'物种'},
+                {en:'unknown',cn:'未知的'},
+                {en:'African',cn:'非洲的'},
+                {en:'belief',cn:'观点'},
+                {en:'fully',cn:'完全地'},
+                {en:'unlock',cn:'揭开'},
+                {en:'newspaper',cn:'报纸'},
+                {en:'writing',cn:'写作'},
+                {en:'style',cn:'风格'},
+                {en:'method',cn:'方法'},
+                {en:'text',cn:'文字材料'},
+                {en:'alive',cn:'有活力的'},
+                {en:'argument',cn:'论点'},
+                {en:'board',cn:'布告牌'},
+                {en:'model',cn:'模型'},
+                {en:'planet',cn:'行星'},
+                {en:'clear',cn:'清除'},
+                {en:'upload',cn:'上传'},
+                {en:'whale',cn:'鲸'},
+                {en:'boiling',cn:'滚烫的'},
+                {en:'chemical',cn:'化学品'},
+                {en:'endless',cn:'无数的'},
+                {en:'sight',cn:'视力'},
+                {en:'anybody',cn:'任何人'}
+            ],
+            unit6: [
+                {en:'sweetly',cn:'悦耳动听地'},
+                {en:'villager',cn:'村民'},
+                {en:'wheat',cn:'小麦'},
+                {en:'countryside',cn:'乡下'},
+                {en:'province',cn:'省'},
+                {en:'react',cn:'反应'},
+                {en:'especially',cn:'尤其'},
+                {en:'wisdom',cn:'智慧'},
+                {en:'below',cn:'在…下面'},
+                {en:'arrival',cn:'到来'},
+                {en:'calendar',cn:'历法'},
+                {en:'energetic',cn:'精力充沛的'},
+                {en:'beekeeping',cn:'养蜂业'},
+                {en:'desert',cn:'沙漠'},
+                {en:'energy',cn:'能源'},
+                {en:'charge',cn:'充电'},
+                {en:'environment',cn:'生态环境'},
+                {en:'resource',cn:'资源'},
+                {en:'probably',cn:'大概'},
+                {en:'west',cn:'西面'},
+                {en:'east',cn:'东部'},
+                {en:'midsummer',cn:'仲夏'},
+                {en:'crazy',cn:'疯狂的'},
+                {en:'rainfall',cn:'雨量'},
+                {en:'survive',cn:'幸存'},
+                {en:'underground',cn:'地下的'},
+                {en:'canal',cn:'运河'},
+                {en:'among',cn:'…之一'},
+                {en:'shortage',cn:'短缺'},
+                {en:'increase',cn:'增加'}
+            ]
+        };
+        let gameState = {
+            mode:'unit1',words:[],slotCards:[],
+            totalScore:0,scoreA:0,scoreB:0,nowTeam:'A',
+            remaining:0,hints:3,timeLeft:300,timerInterval:null,
+            reviewWords:[],layerCards:[]
+        };
+        let selectedUnit = 'unit1';
+        function selectUnit(unit){
+            selectedUnit = unit;
+            alert('已选择 '+unit.toUpperCase()+'，请选择难度模式');
+        }
+        function showCustomInput(){
+            document.getElementById('main-menu').style.display='none';
+            document.getElementById('custom-input-section').style.display='block';
+        }
+        function hideCustomInput(){
+            document.getElementById('custom-input-section').style.display='none';
+            document.getElementById('main-menu').style.display='block';
+        }
+        function backToMenu(){
+            clearInterval(gameState.timerInterval);
+            document.getElementById('game-screen').style.display='none';
+            document.getElementById('main-menu').style.display='block';
+        }
+        function switchTeam(){
+            gameState.nowTeam = gameState.nowTeam==='A'?'B':'A';
+            alert('当前答题队伍：'+gameState.nowTeam+'组');
+        }
+        function startGame(diff){
+            let words = wordBank[selectedUnit];
+            if(diff === 'easy'){
+                gameState.words = words.slice(0,15);
+            } else if(diff === 'medium'){
+                gameState.words = words.slice(0,30);
+            } else {
+                gameState.words = words;
+            }
+            initGame();
+            autoPlayBGM(); // 进游戏自动放BGM
+        }
+        function startCustomGame(){
+            const text=document.getElementById('custom-words').value.trim();
+            if(!text){alert('请输入单词');return;}
+            const lines=text.split('\n');
+            const customWords=[];
+            lines.forEach(line=>{
+                let arr=line.split(',').map(s=>s.trim());
+                if(arr[0]&&arr[1]) customWords.push({en:arr[0],cn:arr[1]});
+            });
+            if(customWords.length<3){alert('至少3组单词');return;}
+            gameState.words=customWords;
+            document.getElementById('custom-input-section').style.display='none';
+            initGame();
+            autoPlayBGM(); // 自定义游戏也自动放BGM
+        }
+        function initGame(){
+            document.getElementById('main-menu').style.display='none';
+            document.getElementById('game-screen').style.display='block';
+            gameState.cards=[];gameState.slotCards=[];
+            gameState.totalScore=0;gameState.scoreA=0;gameState.scoreB=0;
+            gameState.hints=3;gameState.timeLeft=300;gameState.reviewWords=[];
+            gameState.layerCards=[];
+            document.getElementById('totalScore').textContent='0';
+            document.getElementById('scoreA').textContent='0';
+            document.getElementById('scoreB').textContent='0';
+            document.getElementById('hint-count').textContent='3';
+            updateTimeDisplay();
+            const board=document.getElementById('game-board');
+            board.innerHTML = '';
+            const tooltip = document.createElement('div');
+            tooltip.className = 'tooltip';
+            tooltip.id = 'tooltip';
+            board.appendChild(tooltip);
+            document.querySelectorAll('.slot').forEach(s=>s.innerHTML='');
+            const layers = 3;
+            gameState.words.forEach(word=>{
+                for(let i=0;i<2;i++) addLayerCard(word,'chinese',board,layers);
+                addLayerCard(word,'english',board,layers);
+            });
+            calcCoverLock();
+            gameState.remaining=gameState.cards.length;
+            document.getElementById('remaining').textContent=gameState.remaining;
+            startTimer();
+            refreshRank();
+        }
+        function addLayerCard(word,type,board,totalLayer){
+            const card=document.createElement('div');
+            card.className=`card ${type}`;
+            let layer = Math.floor(Math.random()*totalLayer)+1;
+            let x = 40 + Math.random()*(board.offsetWidth-120);
+            let y = 20 + Math.random()*(board.offsetHeight-120);
+            card.style.left=x+'px';
+            card.style.top=y+'px';
+            card.style.zIndex=layer;
+            card.dataset.word=word.en;
+            card.dataset.type=type;
+            card.dataset.layer=layer;
+            card.innerText=type==='chinese'?word.cn:word.en;
+            card.addEventListener('mousemove', e=>{
+                const t = document.getElementById('tooltip');
+                const boardRect = board.getBoundingClientRect();
+                const tipW = 180;
+                const tipH = 30;
+                let left = e.offsetX + 15;
+                let top = e.offsetY + 15;
+                if(left + tipW > boardRect.width) left = e.offsetX - tipW - 15;
+                if(top + tipH > boardRect.height) top = e.offsetY - tipH - 15;
+                t.style.left = left + 'px';
+                t.style.top = top + 'px';
+                t.style.display = 'block';
+                t.innerText = `${word.en} / ${word.cn}`;
+            });
+            card.addEventListener('mouseleave',()=>{
+                document.getElementById('tooltip').style.display='none';
+            });
+            card.onclick=()=>moveCardToSlot(card,word);
+            board.appendChild(card);
+            gameState.cards.push(card);
+            gameState.layerCards.push({el:card,x,y,layer});
+        }
+        function moveCardToSlot(card,word){
+            if(card.classList.contains('locked')) return;
+            if(gameState.slotCards.length >=5) return;
+            playSound(soundSelect);
+            gameState.slotCards.push(card);
+            card.remove();
+            gameState.cards = gameState.cards.filter(c=>c!==card);
+            gameState.layerCards = gameState.layerCards.filter(item=>item.el!==card);
+            renderSlotCards();
+            calcCoverLock();
+            gameState.remaining = gameState.cards.length;
+            document.getElementById('remaining').textContent=gameState.remaining;
+            checkMatch();
+        }
+        function renderSlotCards(){
+            const slots = document.querySelectorAll('.slot');
+            slots.forEach((slot,idx)=>{
+                slot.innerHTML='';
+                if(gameState.slotCards[idx]){
+                    let clone = gameState.slotCards[idx].cloneNode(true);
+                    clone.style.position='static';
+                    clone.style.transform='none';
+                    clone.onclick=null;
+                    slot.appendChild(clone);
+                }
+            });
+        }
+        function calcCoverLock(){
+            gameState.cards.forEach(c=>c.classList.remove('locked'));
+            for(let item of gameState.layerCards){
+                let {el,x,y,layer}=item;
+                if(layer===3) continue;
+                let isCover = false;
+                for(let top of gameState.layerCards){
+                    if(top.layer <= layer) continue;
+                    let tx = parseFloat(top.el.style.left);
+                    let ty = parseFloat(top.el.style.top);
+                    if(Math.abs(tx-x)<50 && Math.abs(ty-y)<60){
+                        isCover=true;break;
+                    }
+                }
+                if(isCover) el.classList.add('locked');
+            }
+        }
+        function checkMatch(){
+            let wordGroups = {};
+            gameState.slotCards.forEach(card => {
+                let w = card.dataset.word;
+                if(!wordGroups[w]) wordGroups[w]={cn:[],en:[]};
+                if(card.dataset.type==='chinese') wordGroups[w].cn.push(card);
+                else wordGroups[w].en.push(card);
+            });
+            let matchedWord = null;
+            for(let w in wordGroups){
+                if(wordGroups[w].cn.length>=2 && wordGroups[w].en.length>=1){
+                    matchedWord = w;
+                    break;
+                }
+            }
+            if(matchedWord){
+                playSound(soundMatch);
+                setTimeout(()=>{
+                    let toRemove = [...wordGroups[matchedWord].cn.slice(0,2), ...wordGroups[matchedWord].en.slice(0,1)];
+                    gameState.slotCards = gameState.slotCards.filter(c=>!toRemove.includes(c));
+                    renderSlotCards();
+                    let addScore = 10;
+                    gameState.totalScore += addScore;
+                    if(gameState.nowTeam==='A') gameState.scoreA+=addScore;
+                    else gameState.scoreB+=addScore;
+                    let wd = gameState.words.find(x=>x.en===matchedWord);
+                    if(wd) gameState.reviewWords.push(wd);
+                    document.getElementById('totalScore').textContent=gameState.totalScore;
+                    document.getElementById('scoreA').textContent=gameState.scoreA;
+                    document.getElementById('scoreB').textContent=gameState.scoreB;
+                    if(gameState.cards.length===0 && gameState.slotCards.length===0){
+                        clearInterval(gameState.timerInterval);
+                        playSound(soundWin);
+                        alert('🎉 恭喜通关！A组：'+gameState.scoreA+'分  B组：'+gameState.scoreB+'分');
+                    }
+                },300);
+            }
+        }
+        function shuffleCards(){
+            const board=document.getElementById('game-board');
+            gameState.layerCards.forEach(item=>{
+                let x=40+Math.random()*(board.offsetWidth-120);
+                let y=20+Math.random()*(board.offsetHeight-120);
+                item.x=x;item.y=y;
+                item.el.style.left=x+'px';
+                item.el.style.top=y+'px';
+            });
+            calcCoverLock();
+        }
+        function useHint(){
+            if(gameState.hints<=0){alert('提示次数用完');return;}
+            let wordCnt={};
+            gameState.cards.forEach(card=>{
+                let w=card.dataset.word;
+                if(!wordCnt[w]) wordCnt[w]={cn:0,en:0};
+                wordCnt[w][card.dataset.type==='chinese'?'cn':'en']++;
+            });
+            let target=null;
+            for(let w in wordCnt){
+                if(wordCnt[w].cn>=2 && wordCnt[w].en>=1){target=w;break;}
+            }
+            if(target){
+                let hintCard=gameState.cards.find(c=>c.dataset.word===target && !c.classList.contains('locked'));
+                if(hintCard){
+                    hintCard.style.boxShadow='0 0 20px #FFEB3B';
+                    setTimeout(()=>hintCard.style.boxShadow='',2000);
+                }
+            }
+            gameState.hints--;
+            document.getElementById('hint-count').textContent=gameState.hints;
+        }
+        function restartGame(){
+            clearInterval(gameState.timerInterval);
+            initGame();
+        }
+        function startTimer(){
+            clearInterval(gameState.timerInterval);
+            gameState.timerInterval=setInterval(()=>{
+                gameState.timeLeft--;
+                updateTimeDisplay();
+                if(gameState.timeLeft<=0){
+                    clearInterval(gameState.timerInterval);
+                    alert('⏰ 时间到！游戏结束');
+                    backToMenu();
+                }
+            },1000);
+        }
+        function updateTimeDisplay(){
+            let m=Math.floor(gameState.timeLeft/60);
+            let s=gameState.timeLeft%60;
+            document.getElementById('time').textContent=
+                String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+        }
+        function refreshRank(){
+            let rankBox=document.getElementById('rankList');
+            rankBox.innerHTML=`
+                <div class="rank-item"><span>A组总积分</span><span>${gameState.scoreA}</span></div>
+                <div class="rank-item"><span>B组总积分</span><span>${gameState.scoreB}</span></div>
+                <div class="rank-item"><span>全场总积分</span><span>${gameState.totalScore}</span></div>
+            `;
+        }
+        function showReviewList(){
+            document.getElementById('game-screen').style.display='none';
+            document.getElementById('review-list').style.display='block';
+            let content=document.getElementById('review-content');
+            content.innerHTML='';
+            gameState.reviewWords.forEach(word=>{
+                let item=document.createElement('div');
+                item.className='review-item';
+                item.innerHTML=`<span>${word.en}</span><span>${word.cn}</span>`;
+                content.appendChild(item);
+            });
+        }
+        function hideReviewList(){
+            document.getElementById('review-list').style.display='none';
+            document.getElementById('game-screen').style.display='block';
+        }
+    </script>
+</body>
+</html>
